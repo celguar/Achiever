@@ -198,7 +198,6 @@ Achiever.processServerMessage = function(self, message)
                 achieverDBpc.achievements[id] = {}
                 achieverDBpc.achievements[id].date = tonumber(a[2])
 
-                print("Loaded character achievement:", id)
             ACHIEVER_STARTED = true
         elseif (params[2] == 'CH_CR') then
             --debug('server response: char criteria')
