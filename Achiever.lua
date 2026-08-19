@@ -191,12 +191,13 @@ Achiever.processServerMessage = function(self, message)
             debug('server response: criteria data version')
             achieverDB.criteria.version = tonumber(params[3])
             ACHIEVER_STARTED = true
-        elseif (params[2] == 'CH_AC') then
-            --debug('server response: char achievements')
-            local a = split(params[3], ";")
-            local id = tonumber(a[1])
-            achieverDBpc.achievements[id] = {}
-            achieverDBpc.achievements[id].date = tonumber(a[2])
+            elseif (params[2] == 'CH_AC') then
+                local a = split(params[3], ";")
+                local id = tonumber(a[1])
+
+                achieverDBpc.achievements[id] = {}
+                achieverDBpc.achievements[id].date = tonumber(a[2])
+
             ACHIEVER_STARTED = true
         elseif (params[2] == 'CH_CR') then
             --debug('server response: char criteria')
@@ -264,16 +265,22 @@ Achiever.apiRequestCriteriaInfo = function(self, version)
     --SendChatMessage('!achievements getCriteria ' .. version, 'CHANNEL', nil, Achiever.channelIndex)
 end
 Achiever.apiRequestCharacterCriteria = function(self)
-    debug('requested character criteria progress from server')
+debug('requested character criteria progress from server')
+
+if (not achieverDBpc.criteria) then
     achieverDBpc.criteria = {}
+    end
+
     SendChatMessage('.achievements getCharacterCriteria')
-    --SendChatMessage('!achievements getCharacterCriteria', 'CHANNEL', nil, Achiever.channelIndex)
 end
 Achiever.apiRequestCharacterAchievements = function(self)
-    debug('requested character achievements from server')
+debug('requested character achievements from server')
+
+if (not achieverDBpc.achievements) then
     achieverDBpc.achievements = {}
+    end
+
     SendChatMessage('.achievements getCharacterAchievements')
-    --SendChatMessage('.achievements getCharacterAchievements', 'CHANNEL', nil, Achiever.channelIndex)
 end
 
 Achiever.getChannelIndex = function(self, channelName)
@@ -305,8 +312,8 @@ Achiever.startup = function(self)
     end
 
     local factionGroup, localedFaction = UnitFactionGroup("player");
+    if (not achieverDBpc) then achieverDBpc = {} end
 
-    if (not achieverDBpc.debug) then achieverDBpc.debug = "disabled" end
     if (not achieverDBpc.buttonsmall) then achieverDBpc.buttonsmall = "disabled"; Achiever_Minimap:Hide(); end
     if (not achieverDBpc.buttonmain) then achieverDBpc.buttonmain = "enabled" end
     if (not achieverDBpc.version) then achieverDBpc.version = 0 end
@@ -315,7 +322,7 @@ Achiever.startup = function(self)
         if (not achieverDB.Alliance) then
             achieverDB.Alliance = true
             achieverDB.Horde = false
-            achieverDB = nil
+            --achieverDB = nil
         end
         --if (ACHIEVER_STARTED == false) then achieverDB = achieverDB.Alliance end
     end
@@ -323,7 +330,7 @@ Achiever.startup = function(self)
         if (not achieverDB.Horde) then
             achieverDB.Horde = true
             achieverDB.Alliance = false
-            achieverDB = nil
+            --achieverDB = nil
         end
         --if (ACHIEVER_STARTED == false) then achieverDB = achieverDB.Horde end
     end
@@ -348,15 +355,18 @@ Achiever.startup = function(self)
         achieverDB.criteria.data = {}
         achieverDB.criteria.byAchievement = {}
     end
-    if (not achieverDBpc) then achieverDBpc = {} end
-    --self:apiRequestCategoryInfo(achieverDB.categories.version)
-    --self:apiRequestAchievementInfo(achieverDB.achievements.version)
-    --self:apiRequestCriteriaInfo(achieverDB.criteria.version)
-    --self:apiRequestCharacterCriteria()
-    --self:apiRequestCharacterAchievements()
-    debug('request data to UI ' .. achieverDBpc.version)
-	ACHIEVER_INIT = true
-    self:apiEnableDataSend(achieverDBpc.version)
+    if (not achieverDBpc.debug) then achieverDBpc.debug = "disabled" end
+        debug('request data to UI ' .. achieverDBpc.version)
+
+        ACHIEVER_INIT = true
+
+        self:apiRequestCategoryInfo(achieverDB.categories.version)
+        self:apiRequestAchievementInfo(achieverDB.achievements.version)
+        self:apiRequestCriteriaInfo(achieverDB.criteria.version)
+        self:apiRequestCharacterCriteria()
+        self:apiRequestCharacterAchievements()
+
+        self:apiEnableDataSend(achieverDBpc.version)
     -- ACHIEVER_STARTED = true
 end
 
